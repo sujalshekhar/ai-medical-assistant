@@ -6,4 +6,9 @@ const createLabReport = async (labReportData: LabReport): Promise<LabReport> => 
     return labReport;
 }
 
-export {createLabReport};
+const updateLabReport = async (id: string, labReportData: Partial<LabReport>): Promise<LabReport | null> => {
+    const updatedLabReport = await LabReportModel.findByIdAndUpdate(id, labReportData, { new: true });
+    return updatedLabReport;
+}
+
+export {createLabReport, updateLabReport};

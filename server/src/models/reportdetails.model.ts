@@ -10,7 +10,9 @@ const TestSchema = new Schema({
     type: String,
     enum: ['Normal', 'High', 'Low', 'Critical', 'Unknown'],
     required: true
-  }
+  },
+  loincCode: { type: String },
+  standardName: { type: String }
 }, { _id: false });
 
 const ReportDetailsSchema: Schema = new Schema<ReportDetails>({

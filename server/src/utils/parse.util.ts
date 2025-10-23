@@ -28,7 +28,7 @@ const performOCR = async (imagePath: string): Promise<string> => {
 		formData.append("file", fs.createReadStream(imagePath));
 
 		const response = await axios.post(
-			"https://3cc7e4d0b98e.ngrok-free.app/ocr",
+			"https://fbc12ebf3d95.ngrok-free.app/ocr",
 			formData,
 			{ headers: formData.getHeaders(), httpsAgent: agent }
 		);

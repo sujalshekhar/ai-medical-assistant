@@ -9,6 +9,8 @@ interface TestResult {
     unit?: string;
     referenceRange?: string;
     status: TestStatus;
+    loincCode?: string;
+    standardName?: string;
 }
 
 // ---------- User ----------
@@ -52,4 +54,15 @@ interface ReportDetails {
     rawText: string;
 }
 
-export { User, Prescription, LabReport, ReportDetails, TestResult, TestStatus };
+// --------- Insights ----------
+interface Insights {
+    _id?: Types.ObjectId;
+    userId: Types.ObjectId;
+    reportIds: Types.ObjectId[];
+    level: "perTest" | "reportOverall" | "crossReport" | "multiReport";
+    insights: [{message: string}];
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+export { User, Prescription, LabReport, ReportDetails, TestResult, TestStatus, Insights };

@@ -3,6 +3,7 @@ import { ChatPromptTemplate } from "@langchain/core/prompts";
 import { StructuredOutputParser } from "langchain/output_parsers";
 import { InteropZodType } from "@langchain/core/utils/types";
 import { LabReportSchema } from "../validations/labreport.schema";
+import { TEST_STATUS } from "../constants";
 
 // 1️⃣ Create parser from Zod schema
 const parser = StructuredOutputParser.fromZodSchema(
@@ -26,36 +27,40 @@ Raw Lab Report Text:
 "{text}"
 `);
 
-// 3️⃣ Initialize LLM
 const llm = new ChatOpenAI({
   modelName: "gpt-4o-mini",
   temperature: 0,
 });
 
-// 4️⃣ Utility to remove unwanted markdown formatting
-function cleanLLMOutput(output: string) {
-  return output.replace(/```json|```/g, "").trim();
+const cleanLLMOutput = (output: string) => {
+  // Remove code block markers
+  const cleaned = output.replace(/```json/g, "").replace(/```/g, "").trim();
+  return cleaned;
 }
 
-// 5️⃣ Main function to parse lab report
+const sanitizeStatus = (status: string) => {
+  if(TEST_STATUS.includes(status)) return status;
+  if(status.toLowerCase() === "borderline") return "High";
+  return "Unknown";
+}
+
+const postProcessParsedData = (data: any) => {
+  return data.tests.map((test: any) => ({...test, status: sanitizeStatus(test.status)}));
+}
+
 export async function parseLabReport(rawText: string) {
   try {
-    // Fill prompt
     const formattedPrompt = await prompt.format({
       format_instructions: parser.getFormatInstructions(),
       text: rawText,
     });
 
-    // Call LLM
     const response = await llm.invoke(formattedPrompt);
-
-    // Sanitize LLM output
     const cleaned = cleanLLMOutput(response.content as string);
-
-    // Validate & parse against schema
-    return await parser.parse(cleaned);
+    const parsed = await parser.parse(cleaned);
+    console.log("Parsed Lab Report Data:", parsed);
+    return postProcessParsedData(parsed);
   } catch (error: any) {
-    // If Zod validation fails, give descriptive errors
     if (error?.issues) {
       throw new Error(
         `Validation failed: ${JSON.stringify(error.issues, null, 2)}`
