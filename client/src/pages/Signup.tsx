@@ -5,6 +5,7 @@ import { useRegisterUser } from "@/hooks/useUser";
 import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
 import { signupSchema, type SignupSchemaType } from "../lib/validation";
+import { Alert } from "@mui/material";
 import './Auth.scss';
 
 const AuthVisual = () => (
@@ -60,6 +61,11 @@ const SignupForm = () => {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
+            {registerUser.isError && (
+                <Alert severity="error" className="mb-4">
+                    {(registerUser.error as any).response?.data?.message || registerUser.error.message}
+                </Alert>
+            )}
             <div className="flex gap-4">
                 <div className="form-group flex-1">
                     <label htmlFor="firstName">First name</label>

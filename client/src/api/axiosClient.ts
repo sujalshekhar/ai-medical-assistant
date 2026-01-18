@@ -32,7 +32,7 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
   (response: AxiosResponse): AxiosResponse => response.data,
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && !error.config.url?.endsWith('/login')) {
       console.warn("Unauthorized — token might have expired");
       window.location.href = "/login";
     }

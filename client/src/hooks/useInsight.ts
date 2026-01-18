@@ -10,6 +10,7 @@ const useGetInsightByLabReportId = (labReportId: string) => {
     })
 }
 
+
 const useReGenerateFailedInsights = () => {
     const queryClient = useQueryClient();
     return useMutation({

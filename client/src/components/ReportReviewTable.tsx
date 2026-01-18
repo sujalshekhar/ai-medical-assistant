@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import type { ReportDetails } from '../interface/labreport.interface';
 import type { GridRowsProp, GridColDef } from '@mui/x-data-grid';
 import { Alert, Snackbar } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 type Props = { data: ReportDetails; labReportId?: string };
 

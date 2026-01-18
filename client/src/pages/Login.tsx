@@ -5,6 +5,7 @@ import { useLoginUser } from "../hooks/useUser";
 import { Input } from "../components/ui/input";
 import { Button } from "../components/ui/button";
 import { loginSchema, type LoginSchemaType } from "../lib/validation";
+import { Alert } from "@mui/material";
 import './Auth.scss';
 
 const Login = () => {
@@ -59,6 +60,11 @@ const Login = () => {
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
+            {loginMutation.isError && (
+              <Alert severity="error" className="mb-4">
+                {(loginMutation.error as any).response?.data?.message || loginMutation.error.message}
+              </Alert>
+            )}
             <div className="form-group">
               <label htmlFor="email">Email address</label>
               <Input

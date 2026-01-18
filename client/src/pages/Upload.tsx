@@ -7,15 +7,10 @@ import REPORT_TYPES from "../constants/reportTypes";
 import type { UploadFormState } from "../interface/upload.interface";
 import "./Upload.scss";
 import {
-  useUpdateReportDetails,
   useUploadLabreport,
   useGetLabReportStatus,
   useGetRecentLabReports,
 } from "../hooks/useLabreport";
-import { useQueryClient } from "@tanstack/react-query";
-import type { ReportDetails } from "../interface/labreport.interface";
-import Table from "../components/Table";
-import buildTableFromReport from "../utils/table.util";
 import ReportTypeSelect from "../components/ReportTypeSelect";
 import Loader from "../components/Loader";
 import { useNavigate } from "react-router-dom";
@@ -181,63 +176,5 @@ const RecentReports: React.FC = () => {
   );
 };
 
-export const ReviewMode = () => {
-  const queryClient = useQueryClient();
-  const updateReportDetailsMutation = useUpdateReportDetails();
-  const labreport = queryClient.getQueryData<ReportDetails>([
-    "labreports",
-    "last",
-  ]);
-  console.log("Last uploaded labreport:", labreport);
-  if (!labreport) {
-    return <div>No lab report data available for review.</div>;
-  }
-  const { columns, rows } = buildTableFromReport(labreport);
-  const [tableRows, setTableRows] = useState(rows);
-
-  useEffect(() => {
-    console.log("Table rows updated:", tableRows);
-  }, [tableRows]);
-
-  const onSubmitUpdate = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    console.log("Submitting updated report details:", tableRows);
-    updateReportDetailsMutation.mutate({
-      reportDetailId: labreport._id,
-      updateData: {
-        tests: tableRows.map((row) => ({
-          testKey: row.testKey,
-          testName: row.testName,
-          referenceRange: row.referenceRange,
-          value: row.value,
-          unit: row.unit,
-          status: row.status,
-          loincCode: row.loincCode,
-        })),
-      },
-    });
-  };
-
-  return (
-    <div className="upload-page">
-      <div className="review-card">
-        <div className="review-header">
-          <h3>Review extracted report</h3>
-          <p className="muted">Please verify the parsed values before saving.</p>
-        </div>
-
-        <div className="review-table">
-          <Table tableRows={tableRows} cols={columns} setTableRows={setTableRows} />
-        </div>
-
-        <div className="review-actions">
-          <Button variant="secondary" onClick={onSubmitUpdate}>
-            Update
-          </Button>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 export default Upload;
