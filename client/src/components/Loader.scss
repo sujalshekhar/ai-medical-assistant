@@ -1,0 +1,94 @@
+.loader {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  color: hsl(var(--muted-foreground));
+  transition: all 0.3s ease;
+}
+
+.loader--centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+  width: 100%;
+  min-height: 200px;
+
+  /* Optional: subtle background for the loading area to separate it */
+  background: hsl(var(--card) / 0.5);
+  border-radius: var(--radius);
+  border: 1px dashed hsl(var(--border) / 0.5);
+}
+
+.loader__spinner {
+  display: inline-block;
+  position: relative;
+  border-radius: 50%;
+
+  /* Modern "ring" spinner effect */
+  border: 3px solid hsl(var(--muted));
+  border-top-color: hsl(var(--primary));
+  animation: loader-spin 1s cubic-bezier(0.55, 0.055, 0.675, 0.19) infinite;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 20px hsl(var(--primary) / 0.2);
+  }
+}
+
+.loader__spinner--sm {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+
+.loader__spinner--md {
+  width: 40px;
+  height: 40px;
+  border-width: 3px;
+}
+
+.loader__spinner--lg {
+  width: 60px;
+  height: 60px;
+  border-width: 4px;
+}
+
+.loader__message {
+  font-size: 1rem;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  letter-spacing: 0.01em;
+  text-align: center;
+  max-width: 80%;
+  animation: pulse-text 2s ease-in-out infinite;
+}
+
+@keyframes loader-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-text {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}

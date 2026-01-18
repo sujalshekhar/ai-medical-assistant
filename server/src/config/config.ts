@@ -15,4 +15,5 @@ export const config = {
   saltRounds: parseInt(required('SALT_ROUNDS', '10')),
   jwtSecret: required('JWT_SECRET', 'your_jwt_secret'),
   jwtExpiration: required('JWT_EXPIRATION', '1h'),
+  openaiApiKey: required('OPENAI_API_KEY'),
 };

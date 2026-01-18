@@ -1,0 +1,286 @@
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: hsl(var(--navbar) / 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid hsl(var(--border) / 0.5);
+  transition: all 0.2s ease;
+
+  .navbar-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand {
+    a {
+      font-size: 1.25rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--foreground)) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  /* Desktop Menu */
+  .nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+
+    .nav-links {
+      display: flex;
+      gap: 0.5rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+
+      li a {
+        display: inline-block;
+        padding: 0.5rem 0.85rem;
+        border-radius: 6px;
+        color: hsl(var(--muted-foreground));
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+
+        &:hover {
+          color: hsl(var(--foreground));
+          background: hsl(var(--muted) / 0.5);
+        }
+
+        &.active {
+          color: hsl(var(--foreground));
+          background: hsl(var(--secondary));
+          font-weight: 600;
+        }
+      }
+    }
+
+    .mobile-actions {
+      display: none;
+      /* Hide toggle inside menu on desktop */
+    }
+  }
+
+  .desktop-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    .menu-toggle {
+      display: none;
+      /* Hidden on desktop */
+    }
+  }
+
+  .theme-toggle {
+    background: transparent;
+    border: 1px solid hsl(var(--border));
+    color: hsl(var(--foreground));
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+
+    &:hover {
+      background: hsl(var(--muted));
+      border-color: hsl(var(--foreground) / 0.2);
+    }
+  }
+
+  /* Mobile Responsive Styles */
+  @media (max-width: 768px) {
+    .navbar-container {
+      padding: 0.75rem 1rem;
+    }
+
+    .desktop-actions {
+      .theme-toggle {
+        display: none;
+        /* Show inside menu on mobile instead */
+      }
+
+      .menu-toggle {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 36px;
+        height: 36px;
+        padding: 9px 7px;
+        background: transparent;
+        border: 1px solid hsl(var(--border));
+        border-radius: 8px;
+        cursor: pointer;
+        z-index: 60;
+
+        span.bar {
+          width: 100%;
+          height: 2px;
+          background: hsl(var(--foreground));
+          border-radius: 2px;
+          transition: all 0.3s ease;
+        }
+
+        &[aria-expanded="true"] {
+          /* Optional: Animate hamburger to X */
+        }
+      }
+    }
+
+    .nav-menu {
+      position: fixed;
+      top: 60px;
+      /* Navbar height approx */
+      left: 0;
+      right: 0;
+      background: hsl(var(--background) / 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid hsl(var(--border));
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 1.5rem;
+      gap: 1.5rem;
+
+      /* Animation state */
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+
+      &.is-open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .nav-links {
+        flex-direction: column;
+        width: 100%;
+        gap: 0.5rem;
+
+        li a {
+          display: block;
+          padding: 0.75rem 1rem;
+          width: 100%;
+          font-size: 1rem;
+        }
+      }
+
+      .mobile-actions {
+        display: flex;
+        flex-direction: column;
+        /* Stack items on mobile */
+        width: 100%;
+        padding-top: 1rem;
+        border-top: 1px solid hsl(var(--border));
+        gap: 1rem;
+
+        .theme-toggle {
+          width: 100%;
+          justify-content: center;
+          gap: 0.5rem;
+
+          &::after {
+            content: "Switch Theme";
+            font-size: 0.9rem;
+            font-weight: 500;
+          }
+        }
+
+        .user-profile {
+          width: 100%;
+          justify-content: space-between;
+          padding: 0.5rem;
+          background: hsl(var(--muted) / 0.5);
+          border-radius: 8px;
+        }
+      }
+    }
+  }
+
+  /* User Profile Styles */
+  .width-full {
+    width: 100%;
+  }
+
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-left: 0.75rem;
+    border-left: 1px solid hsl(var(--border));
+    /* visual separator on desktop */
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: hsl(var(--foreground));
+      max-width: 120px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .logout-btn {
+      background: transparent;
+      border: none;
+      color: hsl(var(--muted-foreground));
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+
+      &:hover {
+        color: hsl(var(--destructive));
+        background: hsl(var(--destructive) / 0.1);
+      }
+
+      .icon {
+        font-size: 1.1rem;
+        line-height: 1;
+      }
+    }
+
+    @media (max-width: 768px) {
+      border-left: none;
+      padding-left: 0;
+    }
+  }
+}

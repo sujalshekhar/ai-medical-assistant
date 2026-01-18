@@ -1,0 +1,267 @@
+/* Inherit outer wrapper styles from Upload.scss for consistency 
+   or redefine if isolated. Since we added the wrapper class, 
+   we can scope it here or assume global styles. 
+   To be safe and explicit, let's style the wrapper context. */
+
+.upload-page-wrapper {
+  .upload-page {
+
+    /* Ensure content centers nicely */
+    .review-card {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border) / 0.5);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      animation: fadeIn 0.4s ease-out;
+      position: relative;
+      overflow: hidden;
+
+      /* Decorative top border glow */
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.5), transparent);
+        opacity: 0.5;
+      }
+    }
+
+    .review-header {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      border-bottom: 1px solid hsl(var(--border) / 0.5);
+      padding-bottom: 1.5rem;
+
+      h3 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: hsl(var(--foreground));
+      }
+
+      .muted {
+        margin: 0;
+        font-size: 0.95rem;
+        color: hsl(var(--muted-foreground));
+      }
+
+      .meta {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1rem;
+        align-items: center;
+        padding: 1rem;
+        background: hsl(var(--muted) / 0.3);
+        border-radius: var(--radius);
+        border: 1px dashed hsl(var(--border));
+
+        p {
+          margin: 0;
+          font-size: 0.9rem;
+          color: hsl(var(--muted-foreground));
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+
+          strong {
+            color: hsl(var(--foreground));
+            font-weight: 600;
+          }
+        }
+      }
+    }
+
+    .review-table {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      padding: 0;
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border) / 0.5);
+
+      /* Smooth scrolling */
+      &::-webkit-scrollbar {
+        height: 8px;
+      }
+
+      &::-webkit-scrollbar-track {
+        background: hsl(var(--secondary));
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: hsl(var(--muted-foreground) / 0.3);
+        border-radius: 4px;
+      }
+
+      /* MUI DataGrid Overrides for Theme Consistency */
+      .MuiDataGrid-root {
+        border-width: 0 !important;
+        border-style: none !important;
+        color: hsl(var(--foreground)) !important;
+        background-color: transparent !important;
+        font-family: inherit !important;
+
+        button {
+          color: hsl(var(--foreground)) !important;
+        }
+
+        .MuiDataGrid-withBorderColor {
+          border-color: hsl(var(--border)) !important;
+        }
+
+        .MuiDataGrid-columnHeaders {
+          background-color: hsl(var(--muted) / 0.4) !important;
+          border-bottom: 1px solid hsl(var(--border)) !important;
+          color: hsl(var(--foreground)) !important;
+
+          .MuiDataGrid-columnHeader {
+            background-color: transparent !important;
+            color: hsl(var(--foreground)) !important;
+
+            &:focus,
+            &:focus-within {
+              outline: none !important;
+            }
+          }
+
+          .MuiDataGrid-columnHeaderTitle {
+            font-weight: 600 !important;
+            color: hsl(var(--foreground)) !important;
+          }
+
+          .MuiDataGrid-iconButtonContainer {
+            display: flex;
+            visibility: visible;
+            width: auto;
+
+            .MuiIconButton-root {
+              color: hsl(var(--muted-foreground)) !important;
+            }
+          }
+
+          .MuiDataGrid-menuIcon {
+            .MuiIconButton-root {
+              color: hsl(var(--muted-foreground)) !important;
+            }
+          }
+
+          .MuiDataGrid-sortIcon {
+            color: hsl(var(--muted-foreground)) !important;
+            opacity: 0.7;
+          }
+        }
+
+        .MuiDataGrid-cell {
+          border-bottom: 1px solid hsl(var(--border)) !important;
+          color: hsl(var(--foreground)) !important;
+
+          &:focus,
+          &:focus-within {
+            outline: none !important;
+          }
+        }
+
+        .MuiDataGrid-row {
+          background-color: transparent !important;
+
+          &:hover {
+            background-color: hsl(var(--muted) / 0.3) !important;
+          }
+
+          &.Mui-selected {
+            background-color: hsl(var(--primary) / 0.1) !important;
+
+            &:hover {
+              background-color: hsl(var(--primary) / 0.15) !important;
+            }
+          }
+        }
+
+        .MuiDataGrid-virtualScroller {
+          background-color: transparent !important;
+        }
+
+        .MuiDataGrid-footerContainer {
+          border-top: 1px solid hsl(var(--border)) !important;
+          background-color: hsl(var(--card)) !important;
+
+          p,
+          div {
+            color: hsl(var(--muted-foreground)) !important;
+          }
+
+          .MuiTablePagination-root {
+            color: hsl(var(--muted-foreground)) !important;
+          }
+
+          .MuiIconButton-root {
+            color: hsl(var(--muted-foreground)) !important;
+
+            &.Mui-disabled {
+              color: hsl(var(--muted-foreground) / 0.3) !important;
+            }
+          }
+
+          .MuiSelect-icon {
+            color: hsl(var(--muted-foreground)) !important;
+          }
+        }
+      }
+    }
+
+    .review-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid hsl(var(--border) / 0.5);
+    }
+
+    /* Small screens: make card padding and layout friendlier */
+    @media (max-width: 720px) {
+      .review-card {
+        padding: 1.25rem;
+      }
+
+      .review-header .meta {
+        flex-direction: column;
+        gap: 0.75rem;
+        align-items: flex-start;
+      }
+
+      .review-actions {
+        justify-content: stretch;
+
+        button {
+          flex: 1;
+        }
+      }
+    }
+
+    /* Reports list styling if used here */
+    /* .reports-list styles removed; using ReportCard component now. */
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
+}

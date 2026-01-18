@@ -12,7 +12,7 @@ const TestSchema = new Schema({
     required: true
   },
   loincCode: { type: String },
-  standardName: { type: String }
+  testKey: { type: String }
 }, { _id: false });
 
 const ReportDetailsSchema: Schema = new Schema<ReportDetails>({

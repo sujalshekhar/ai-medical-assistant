@@ -16,7 +16,9 @@ const validateUser = (req: Request, res: Response, next: NextFunction) => {
         return res.status(401).json({ message: 'Unauthorized' });
     }
     const token = authHeader.split(' ')[1];
+    console.log("Token received in middleware:", token);
     const verifiedToken = verifyToken(token);
+    console.log("Verified token:", verifiedToken);
     if (!verifiedToken) {
         return res.status(401).json({ message: 'Invalid token' });
     }

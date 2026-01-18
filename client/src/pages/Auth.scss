@@ -1,0 +1,187 @@
+.auth-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+    background: hsl(var(--background));
+    font-family: 'Inter', sans-serif;
+}
+
+/* Left components: Visual Side */
+.auth-visual {
+    background: linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--background)) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem;
+    position: relative;
+    overflow: hidden;
+
+    /* Abstract decoration */
+    &::before {
+        content: "";
+        position: absolute;
+        top: -10%;
+        left: -10%;
+        width: 60%;
+        height: 60%;
+        background: radial-gradient(circle, hsl(var(--primary) / 0.15) 0%, transparent 70%);
+        border-radius: 50%;
+        filter: blur(60px);
+    }
+
+    .visual-content {
+        position: relative;
+        z-index: 2;
+        max-width: 480px;
+        margin: 0 auto;
+    }
+
+    .brand-logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--foreground)));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .hero-text {
+        font-size: 3.5rem;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        margin-bottom: 2.5rem;
+        color: hsl(var(--foreground));
+    }
+
+    .feature-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.125rem;
+            color: hsl(var(--muted-foreground));
+            font-weight: 500;
+
+            .icon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                background: hsl(var(--primary));
+                color: hsl(var(--primary-foreground));
+                font-size: 0.8rem;
+                font-weight: bold;
+            }
+        }
+    }
+}
+
+/* Right components: Form Side */
+.auth-form-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    background: hsl(var(--background));
+
+    .form-wrapper {
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .form-header {
+        margin-bottom: 2.5rem;
+        text-align: center;
+
+        h2 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: hsl(var(--foreground));
+            letter-spacing: -0.02em;
+        }
+
+        .sub-text {
+            color: hsl(var(--muted-foreground));
+            font-size: 0.95rem;
+        }
+    }
+
+    .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+
+            label {
+                font-size: 0.9rem;
+                font-weight: 500;
+                color: hsl(var(--foreground));
+            }
+        }
+
+        .btn-primary {
+            height: 48px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            background: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+
+            &:hover {
+                opacity: 0.9;
+            }
+        }
+
+        .form-footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+
+            .text-muted {
+                color: hsl(var(--muted-foreground));
+                margin-right: 0.5rem;
+            }
+
+            .link-primary {
+                color: hsl(var(--primary));
+                font-weight: 600;
+                text-decoration: none;
+
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
+        }
+    }
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 900px) {
+    .auth-page {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-visual {
+        display: none;
+        /* Hide visual on mobile */
+    }
+
+    .auth-form-container {
+        padding: 1.5rem;
+    }
+}

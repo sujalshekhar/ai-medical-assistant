@@ -3,6 +3,10 @@ import axios from "axios";
 import FormData from "form-data";
 import https from "https";
 import pdfParse from "pdf-parse";
+import Tesseract from "tesseract.js";
+import { updateLabReportStatus } from "../repositories/labreport.repository";
+import { Types } from "mongoose";
+import { LabReport, LabReportStatus } from "../types/model.type";
 
 const agent = new https.Agent({
 	rejectUnauthorized: false, // 👈 ignore self-signed certs
@@ -24,33 +28,32 @@ const parsePdf = async (pdfPath: string): Promise<string> => {
 
 const performOCR = async (imagePath: string): Promise<string> => {
 	try {
-		const formData = new FormData();
-		formData.append("file", fs.createReadStream(imagePath));
-
-		const response = await axios.post(
-			"https://fbc12ebf3d95.ngrok-free.app/ocr",
-			formData,
-			{ headers: formData.getHeaders(), httpsAgent: agent }
-		);
-
-		console.log("Extracted text:", response);
-		return response.data.text || "";
+		const { data: { text } } = await Tesseract.recognize(imagePath, "eng");
+		console.log("Extracted text:", text);
+		return text.trim();
 	} catch (error) {
 		console.error("Tesseract OCR Error:", error);
 		throw new Error("Failed to extract text from image using Tesseract");
 	}
 };
 
-export const parseFile = async (filePath: string): Promise<string> => {
+export const parseFile = async (labReport: LabReport, filePath: string): Promise<string> => {
+	if(!labReport._id){
+		throw new Error("Lab report ID is undefined.");
+	}
+	let parsedText = "";
 	if (filePath.endsWith(".pdf")) {
-		return await parsePdf(filePath);
+		parsedText = await parsePdf(filePath);
 	} else if (
 		filePath.endsWith(".jpg") ||
 		filePath.endsWith(".jpeg") ||
 		filePath.endsWith(".png")
 	) {
-		return await performOCR(filePath);
+		parsedText = await performOCR(filePath);
 	} else {
+		await updateLabReportStatus(labReport._id.toString(), LabReportStatus.FAILED, "Unsupported file type for parsing");
 		throw new Error("Unsupported file type for parsing");
 	}
+	await updateLabReportStatus(labReport._id.toString(), LabReportStatus.EXTRACTED);
+	return parsedText;
 };

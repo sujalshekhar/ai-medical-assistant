@@ -4,6 +4,9 @@ import { StructuredOutputParser } from "langchain/output_parsers";
 import { InteropZodType } from "@langchain/core/utils/types";
 import { LabReportSchema } from "../validations/labreport.schema";
 import { TEST_STATUS } from "../constants";
+import { updateLabReport, updateLabReportStatus } from "../repositories/labreport.repository";
+import { LabReport, LabReportStatus } from "../types/model.type";
+import { config } from "../config/config";
 
 // 1️⃣ Create parser from Zod schema
 const parser = StructuredOutputParser.fromZodSchema(
@@ -30,6 +33,7 @@ Raw Lab Report Text:
 const llm = new ChatOpenAI({
   modelName: "gpt-4o-mini",
   temperature: 0,
+  apiKey: config.openaiApiKey,
 });
 
 const cleanLLMOutput = (output: string) => {
@@ -48,7 +52,7 @@ const postProcessParsedData = (data: any) => {
   return data.tests.map((test: any) => ({...test, status: sanitizeStatus(test.status)}));
 }
 
-export async function parseLabReport(rawText: string) {
+export async function parseLabReport(labReport: LabReport, rawText: string) {
   try {
     const formattedPrompt = await prompt.format({
       format_instructions: parser.getFormatInstructions(),
@@ -56,16 +60,27 @@ export async function parseLabReport(rawText: string) {
     });
 
     const response = await llm.invoke(formattedPrompt);
+
     const cleaned = cleanLLMOutput(response.content as string);
     const parsed = await parser.parse(cleaned);
-    console.log("Parsed Lab Report Data:", parsed);
-    return postProcessParsedData(parsed);
+
+    const data = postProcessParsedData(parsed);
+
+    await updateLabReportStatus(
+      labReport._id!.toString(),
+      LabReportStatus.LLM_EXTRACTED
+    );
+
+    return data;
   } catch (error: any) {
-    if (error?.issues) {
-      throw new Error(
-        `Validation failed: ${JSON.stringify(error.issues, null, 2)}`
-      );
-    }
+    console.error("Error parsing lab report with LLM:", error);
+
+    await updateLabReportStatus(
+      labReport._id!.toString(),
+      LabReportStatus.FAILED,
+      "LLM parsing failed"
+    );
+
     throw error;
   }
 }
