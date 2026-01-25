@@ -3,118 +3,147 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import ReportReviewTable from "../components/ReportReviewTable";
 import "./ReportDetails.scss";
-import type { ReportDetails } from "../interface/labreport.interface";
 import Insights from "../components/Insights";
 import { useGetLabReportDetails, useGetLabReportStatus } from "@/hooks/useLabreport";
 import { useReGenerateFailedInsights } from "@/hooks/useInsight";
 import Loader from "../components/Loader";
 import { Alert, Snackbar } from "@mui/material";
+import { REPORT_STATUS } from "../constants/reportStatus";
+import * as Sentry from "@sentry/react";
+import type { 
+    AnalysisFailureViewProps, 
+    ProcessingStatusViewProps, 
+    ReportReviewViewProps, 
+    ToastState 
+} from "../interface/reportDetails.interface";
+
+// ---------- Sub-components ----------
+
+const AnalysisFailureView: React.FC<AnalysisFailureViewProps> = ({ handleRetry, isPending, labReportId, data }) => (
+    <div className="upload-page">
+        <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-6 text-center">
+            <h3 className="text-lg font-semibold text-red-700 mb-2">Analysis Failed</h3>
+            <p className="text-red-600 mb-4">
+                We encountered an error while generating insights for this report.
+            </p>
+            <Button
+                variant="destructive"
+                onClick={handleRetry}
+                disabled={isPending}
+            >
+                {isPending ? "Starting..." : "Retry Analysis"}
+            </Button>
+        </div>
+        <ReportReviewView 
+            data={data?.reportDetailsId} 
+            labReportId={labReportId} 
+            subtitle="You can verify the extracted data below." 
+        />
+    </div>
+);
+
+const ProcessingStatusView: React.FC<ProcessingStatusViewProps> = ({ statusPayload }) => {
+    if (!statusPayload) return null;
+    return (
+        <div style={{ marginBottom: '0.5rem' }}>
+            <strong>Status:</strong> <span style={{ marginLeft: 8 }}>{statusPayload.status}</span>
+            <span style={{ marginLeft: 12, color: 'var(--muted-foreground)' }}>{statusPayload.message}</span>
+            {statusPayload.shouldRefetch && (
+                <span style={{ marginLeft: 12 }}>
+                    <Loader size="sm" centered={false} message="Processing…" />
+                </span>
+            )}
+        </div>
+    );
+};
+
+const ReportReviewView: React.FC<ReportReviewViewProps> = ({ data, labReportId, title = "Review report details", subtitle = "Edit any field then click Update to save." }) => (
+    <>
+        <header className="dashboard-header">
+            <h1>{title}</h1>
+        </header>
+        <p className="page-intro">{subtitle}</p>
+        <div className="review-card">
+            <ReportReviewTable data={data} labReportId={labReportId} />
+        </div>
+    </>
+);
+
+// ---------- Main Component ----------
 
 const ReportDetails = () => {
     const labReportId = useParams().id;
     const navigate = useNavigate();
 
-    useEffect(() => {
-        if (!labReportId) {
-            // if no id in params, redirect to the reports list page
-            navigate('/report');
-        }
-    }, [labReportId, navigate]);
-
-    if (!labReportId) return null;
-
-    const getLabReportDetails = useGetLabReportDetails(labReportId);
-    const statusQuery = useGetLabReportStatus(labReportId);
-    const reGenerateMutation = useReGenerateFailedInsights();
-
-    const [toastState, setToastState] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+    const [toastState, setToastState] = useState<ToastState>({
         open: false,
         message: "",
         severity: 'success'
     });
 
+    useEffect(() => {
+        if (!labReportId) {
+            navigate('/report');
+        }
+    }, [labReportId, navigate]);
+
+    const getLabReportDetails = useGetLabReportDetails(labReportId || "");
+    const statusQuery = useGetLabReportStatus(labReportId || "");
+    const reGenerateMutation = useReGenerateFailedInsights();
+
     const handleRetry = async () => {
+        if (!labReportId) return;
         try {
             await reGenerateMutation.mutateAsync(labReportId);
             setToastState({ open: true, message: "Re-generation started in background", severity: 'success' });
         } catch (error) {
-            console.error("Failed to re-generate insights:", error);
+            Sentry.captureException(error);
             setToastState({ open: true, message: "Failed to start re-generation", severity: 'error' });
         }
     };
 
     useEffect(() => {
-        if (getLabReportDetails.data) {
-            console.log("Lab report details fetched successfully:", getLabReportDetails.data);
-        }
         if (getLabReportDetails.error) {
-            console.error("Failed to fetch lab report details:", getLabReportDetails.error);
+            Sentry.captureException(getLabReportDetails.error);
         }
-    }, [getLabReportDetails.data, getLabReportDetails.error]);
+    }, [getLabReportDetails.error]);
+
+    if (!labReportId) return null;
+    if (getLabReportDetails.isLoading) return <Loader message="Loading report details..." />;
 
     const data = getLabReportDetails.data as any;
-    const status = data?.status ?? data?.reviewStatus ?? 'unreviewed';
+    const status = data?.status ?? data?.reviewStatus ?? REPORT_STATUS.UNREVIEWED;
     const statusPayload = statusQuery.data ?? null;
     const normalizedStatus = String(status).toLowerCase();
 
-    if (status && ['insights_ready', 'reviewed', 'insights_partially_ready'].includes(normalizedStatus)) {
-        return (
-            <div className="upload-page-wrapper">
-                <div className="upload-page">
-                    <Insights labReportId={labReportId} status={normalizedStatus} />
-                </div>
-            </div>
-        );
-    }
+    const renderContent = () => {
+        if ([REPORT_STATUS.INSIGHTS_READY, REPORT_STATUS.REVIEWED, REPORT_STATUS.INSIGHTS_PARTIALLY_READY].includes(normalizedStatus as any)) {
+            return <Insights labReportId={labReportId} status={normalizedStatus} />;
+        }
 
-    if (status && normalizedStatus === 'failed') {
-        return (
-            <div className="upload-page-wrapper">
-                <div className="upload-page">
-                    <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-6 text-center">
-                        <h3 className="text-lg font-semibold text-red-700 mb-2">Analysis Failed</h3>
-                        <p className="text-red-600 mb-4">
-                            We encountered an error while generating insights for this report.
-                        </p>
-                        <Button
-                            variant="destructive"
-                            onClick={handleRetry}
-                            disabled={reGenerateMutation.isPending}
-                        >
-                            {reGenerateMutation.isPending ? "Starting..." : "Retry Analysis"}
-                        </Button>
-                    </div>
+        if (normalizedStatus === REPORT_STATUS.FAILED) {
+            return (
+                <AnalysisFailureView 
+                    handleRetry={handleRetry} 
+                    isPending={reGenerateMutation.isPending} 
+                    labReportId={labReportId}
+                    data={data}
+                />
+            );
+        }
 
-                    <div className="review-card">
-                        <div className="review-header">
-                            <h3>Review report details</h3>
-                            <p className="muted">You can verify the extracted data below.</p>
-                        </div>
-                        <ReportReviewTable data={data?.reportDetailsId} labReportId={labReportId} />
-                    </div>
-                </div>
-            </div>
+        return (
+            <>
+                <ProcessingStatusView statusPayload={statusPayload} />
+                <ReportReviewView data={data?.reportDetailsId} labReportId={labReportId} />
+            </>
         );
-    }
+    };
 
     return (
         <div className="upload-page-wrapper">
             <div className="upload-page">
-                {statusPayload && (
-                    <div style={{ marginBottom: '0.5rem' }}>
-                        <strong>Status:</strong> <span style={{ marginLeft: 8 }}>{statusPayload.status}</span>
-                        <span style={{ marginLeft: 12, color: 'var(--muted-foreground)' }}>{statusPayload.message}</span>
-                        {statusPayload.shouldRefetch && <span style={{ marginLeft: 12 }}><Loader size="sm" centered={false} message="Processing…" /></span>}
-                    </div>
-                )}
-                <div className="review-card">
-                    <div className="review-header">
-                        <h3>Review report details</h3>
-                        <p className="muted">Edit any field then click Update to save.</p>
-                    </div>
-
-                    <ReportReviewTable data={data?.reportDetailsId} labReportId={labReportId} />
-                </div>
+                {renderContent()}
             </div>
 
             <Snackbar

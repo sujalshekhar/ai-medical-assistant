@@ -18,13 +18,11 @@ const FileUpload: React.FC<FileUploadProps> = ({ label = 'Upload PDF', onFileSel
 
 	// wrapper to debug and trigger native input
 	const triggerInputClick = () => {
-		console.debug('triggerInputClick, inputRef.current:', inputRef.current);
 		inputRef.current?.click();
 	};
 
 	// wrapper to debug change event then forward to hook
 	const handleNativeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		console.debug('handleNativeChange files:', e.target.files);
 		onFileChangeSafe(e);
 	};
 
@@ -34,7 +32,6 @@ const FileUpload: React.FC<FileUploadProps> = ({ label = 'Upload PDF', onFileSel
 	};
 
 	useEffect(() => {
-		console.log("Selected file:", file);
 		onFileSelect?.(file ?? null);
 	}, [file]);
 

@@ -88,13 +88,22 @@ interface ReportDetails {
 }
 
 // --------- Insights ----------
+interface InsightMessage {
+  message: string;
+  correspondingNumbers: {
+    testName: string;
+    testKey?: string;
+    value: string;
+  }[];
+}
+
 interface Insights {
   _id?: Types.ObjectId;
   userId: Types.ObjectId;
   reportIds: Types.ObjectId[];
   level: InsightLevel;
   reportType?: string;
-  insights: [{ message: string, correspondingNumbers: { testName: string; testKey?: string; value: string }[] }];
+  insights: InsightMessage[];
   status: InsightsStatus;
   createdAt: Date;
   updatedAt: Date;

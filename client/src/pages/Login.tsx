@@ -8,7 +8,37 @@ import { loginSchema, type LoginSchemaType } from "../lib/validation";
 import { Alert } from "@mui/material";
 import './Auth.scss';
 
-const Login = () => {
+const AuthVisual = () => (
+  <div className="auth-visual">
+    <div className="visual-content">
+      <div className="brand-logo">MedInsight</div>
+      <h1 className="hero-text">Your Personal<br />AI Health Assistant</h1>
+      <ul className="feature-list">
+        <li>
+          <span className="icon">✓</span>
+          <span>Instant Lab Report Analysis</span>
+        </li>
+        <li>
+          <span className="icon">✓</span>
+          <span>Secure & Private Storage</span>
+        </li>
+        <li>
+          <span className="icon">✓</span>
+          <span>Easy-to-understand Insights</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+);
+
+const FormHeader = () => (
+  <div className="form-header">
+    <h2>Welcome back</h2>
+    <p className="sub-text">Please enter your details to sign in.</p>
+  </div>
+);
+
+const LoginForm = () => {
   const loginMutation = useLoginUser();
 
   const {
@@ -28,77 +58,57 @@ const Login = () => {
   };
 
   return (
-    <div className="auth-page">
-      {/* Visual Side */}
-      <div className="auth-visual">
-        <div className="visual-content">
-          <div className="brand-logo">MedInsight</div>
-          <h1 className="hero-text">Your Personal<br />AI Health Assistant</h1>
-          <ul className="feature-list">
-            <li>
-              <span className="icon">✓</span>
-              <span>Instant Lab Report Analysis</span>
-            </li>
-            <li>
-              <span className="icon">✓</span>
-              <span>Secure & Private Storage</span>
-            </li>
-            <li>
-              <span className="icon">✓</span>
-              <span>Easy-to-understand Insights</span>
-            </li>
-          </ul>
-        </div>
+    <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
+      {loginMutation.isError && (
+        <Alert severity="error" className="mb-4">
+          {(loginMutation.error as any).response?.data?.message || loginMutation.error.message}
+        </Alert>
+      )}
+      <div className="form-group">
+        <label htmlFor="email">Email address</label>
+        <Input
+          id="email"
+          type="email"
+          placeholder="name@example.com"
+          {...register("email")}
+        />
+        {errors.email && (
+          <p className="text-sm text-red-500 mt-1">{errors.email.message}</p>
+        )}
+      </div>
+      <div className="form-group">
+        <label htmlFor="password">Password</label>
+        <Input
+          id="password"
+          type="password"
+          placeholder="••••••••"
+          {...register("password")}
+        />
+        {errors.password && (
+          <p className="text-sm text-red-500 mt-1">{errors.password.message}</p>
+        )}
       </div>
 
-      {/* Form Side */}
+      <Button type="submit" className="w-full btn-primary" disabled={loginMutation.isPending || isSubmitting}>
+        {loginMutation.isPending || isSubmitting ? "Signing in..." : "Sign in"}
+      </Button>
+
+      <div className="form-footer">
+        <span className="text-muted">Don't have an account?</span>
+        <Link to="/signup" className="link-primary">Sign up for free</Link>
+      </div>
+    </form>
+  );
+};
+
+const Login = () => {
+  return (
+    <div className="auth-page">
+      <AuthVisual />
       <div className="auth-form-container">
         <div className="form-wrapper">
-          <div className="form-header">
-            <h2>Welcome back</h2>
-            <p className="sub-text">Please enter your details to sign in.</p>
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="auth-form">
-            {loginMutation.isError && (
-              <Alert severity="error" className="mb-4">
-                {(loginMutation.error as any).response?.data?.message || loginMutation.error.message}
-              </Alert>
-            )}
-            <div className="form-group">
-              <label htmlFor="email">Email address</label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="name@example.com"
-                {...register("email")}
-              />
-              {errors.email && (
-                <p className="text-sm text-red-500 mt-1">{errors.email.message}</p>
-              )}
-            </div>
-            <div className="form-group">
-              <label htmlFor="password">Password</label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                {...register("password")}
-              />
-              {errors.password && (
-                <p className="text-sm text-red-500 mt-1">{errors.password.message}</p>
-              )}
-            </div>
-
-            <Button type="submit" className="w-full btn-primary" disabled={loginMutation.isPending || isSubmitting}>
-              {loginMutation.isPending || isSubmitting ? "Signing in..." : "Sign in"}
-            </Button>
-
-            <div className="form-footer">
-              <span className="text-muted">Don't have an account?</span>
-              <Link to="/signup" className="link-primary">Sign up for free</Link>
-            </div>
-          </form>
+          <FormHeader />
+          <LoginForm />
         </div>
       </div>
     </div>

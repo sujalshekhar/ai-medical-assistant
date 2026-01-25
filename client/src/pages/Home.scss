@@ -7,8 +7,8 @@
 }
 
 section {
-    padding: 4rem 1.5rem;
-    max-width: 1200px;
+    padding: 4rem var(--container-padding);
+    max-width: var(--container-width);
     margin: 0 auto;
 }
 

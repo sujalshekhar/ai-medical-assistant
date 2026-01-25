@@ -56,11 +56,11 @@ const updateLabReportStatusToReviewed = async (req: Request, res: Response) => {
   try {
     const userId = req.user.id;
     const labReportId = req.params.id;
-    await markLabReportAsReviewedService(userId, labReportId);
+    const labReport = await markLabReportAsReviewedService(userId, labReportId);
     return res
       .status(200)
       .json(
-        successResponse(null, "Lab report status updated to reviewed", 200)
+        successResponse(labReport, "Lab report status updated to reviewed", 200)
       );
   } catch (error) {
     console.error("Error updating lab report status:", error);

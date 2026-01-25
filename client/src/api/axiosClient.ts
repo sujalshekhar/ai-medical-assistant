@@ -3,6 +3,7 @@ import axios, {
   type AxiosResponse,
   type InternalAxiosRequestConfig,
 } from "axios";
+import * as Sentry from "@sentry/react";
 
 // ✅ Create reusable Axios instance
 const axiosClient: AxiosInstance = axios.create({
@@ -32,8 +33,16 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
   (response: AxiosResponse): AxiosResponse => response.data,
   (error) => {
+    if (error.response?.status === 429) {
+      Sentry.captureException(new Error("Rate limit exceeded"), {
+        extra: {
+          url: error.config.url,
+          method: error.config.method,
+        }
+      });
+    }
     if (error.response?.status === 401 && !error.config.url?.endsWith('/login')) {
-      console.warn("Unauthorized — token might have expired");
+      Sentry.captureMessage("Unauthorized — token might have expired", "warning");
       window.location.href = "/login";
     }
     return Promise.reject(error);

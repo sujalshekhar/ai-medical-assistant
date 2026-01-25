@@ -13,18 +13,18 @@ import type {
   LabReport,
   ReportDetails,
 } from "../interface/labreport.interface";
+import * as Sentry from "@sentry/react";
 
 export const useUploadLabreport = () => {
-  const queryCleint = useQueryClient();
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (data: UploadFormState) =>
       uploadLabReport(data.file, data.reportType),
     onSuccess: (data: ReportDetails) => {
-      console.log("File uploaded successfully:", data);
-      queryCleint.setQueryData(["labreports", "last"], data);
+      queryClient.setQueryData(["labReports", "last"], data);
     },
     onError: (error) => {
-      console.error("File upload failed:", error);
+      Sentry.captureException(error);
     },
   });
 };
@@ -37,14 +37,13 @@ export const useUpdateReportDetails = () => {
       updateData: Partial<ReportDetails>;
     }) => updateReportDetails(data.reportDetailId, data.updateData),
     onSuccess: (data: ReportDetails) => {
-      console.log("Report details updated successfully:", data);
       // ✅ Refetch report details
       queryClient.invalidateQueries({
-        queryKey: ["labReportDetails", data.reportId],
+        queryKey: ["labReports", "detail", data.reportId],
       });
     },
     onError: (error) => {
-      console.error("Report details update failed:", error);
+      Sentry.captureException(error);
     },
   });
 };
@@ -54,21 +53,21 @@ export const useReviewLabreport = () => {
   return useMutation({
     mutationFn: (reportDetailId: string) => reviewLabReport(reportDetailId),
     onSuccess: (data: LabReport) => {
-      console.log("Report marked as reviewed:", data);
       // update cached report details so UI can react
       if (data && (data as any)._id) {
-        qc.setQueryData(["labReportDetails", (data as any)._id], data);
+        qc.setQueryData(["labReports", "detail", (data as any)._id], data);
       }
       // optionally invalidate lists
-      qc.invalidateQueries({ queryKey: ["labreports"] });
+      qc.invalidateQueries({ queryKey: ["labReports", "list"] });
+      qc.invalidateQueries({ queryKey: ["labReports", "status", (data as any)._id] });
     },
-    onError: (err) => console.error("Review failed", err),
+    onError: (err) => Sentry.captureException(err),
   });
 };
 
 export const useGetLabReportDetails = (labReportDetailsId: string) => {
   return useQuery({
-    queryKey: ["labReportDetails", labReportDetailsId],
+    queryKey: ["labReports", "detail", labReportDetailsId],
     queryFn: async () => {
       return getLabReportDetails(labReportDetailsId);
     },
@@ -77,7 +76,7 @@ export const useGetLabReportDetails = (labReportDetailsId: string) => {
 
 export const useGetLabReports = () => {
   return useQuery({
-    queryKey: ["labreports"],
+    queryKey: ["labReports", "list"],
     queryFn: async () => {
       return getLabReports();
     },
@@ -86,7 +85,7 @@ export const useGetLabReports = () => {
 
 export const useGetRecentLabReports = () => {
   return useQuery({
-    queryKey: ["recentLabReports"],
+    queryKey: ["labReports", "recent"],
     queryFn: async () => {
       return getRecentLabReports();
     },
@@ -100,7 +99,7 @@ export const useGetRecentLabReports = () => {
  */
 export const useGetLabReportStatus = (labReportId?: string) => {
   return useQuery({
-    queryKey: ["labReportStatus", labReportId],
+    queryKey: ["labReports", "status", labReportId],
     queryFn: async () => {
       if (!labReportId) throw new Error("labReportId is required");
       return getLabReportStatus(labReportId);

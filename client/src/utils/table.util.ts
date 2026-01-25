@@ -33,7 +33,6 @@ export const buildRows = (tests: TestResult[] = [], reportId?: string): GridRows
  * Convenience: build columns and rows from a ReportDetails object
  */
 export const buildTableFromReport = (report?: ReportDetails) => {
-  console.log('Building table from report:', report);
   const columns = buildColumns();
   const rows = buildRows(report?.tests ?? [], report?.reportId);
   return { columns, rows };

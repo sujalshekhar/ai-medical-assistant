@@ -15,6 +15,7 @@ import ReportTypeSelect from "../components/ReportTypeSelect";
 import Loader from "../components/Loader";
 import { useNavigate } from "react-router-dom";
 import { Alert, Snackbar } from "@mui/material";
+import * as Sentry from "@sentry/react";
 
 const Upload = () => {
   useGetUserProfile();
@@ -42,15 +43,11 @@ const UploadMode: React.FC = () => {
   // returned id. We navigate to the report page only when the server tells
   // us to stop polling (shouldRefetch === false).
   useEffect(() => {
-    if (uploadReport.isPending) {
-      console.log("Upload in progress...");
-    }
     if (uploadReport.data) {
-      console.log("File uploaded successfully:", uploadReport.data);
       setUploadedId(uploadReport.data._id);
     }
     if (uploadReport.error) {
-      console.error("File upload failed:", uploadReport.error);
+      Sentry.captureException(uploadReport.error);
       let message = "An error occurred during upload. Please try again.";
       if (axios.isAxiosError(uploadReport.error)) {
         message = uploadReport.error.response?.data?.message ?? message;
@@ -64,7 +61,6 @@ const UploadMode: React.FC = () => {
   useEffect(() => {
     if (!uploadedId) return;
     const statusPayload = statusQuery.data;
-    console.log("Lab report status payload:", statusPayload);
     // When the server indicates we should stop refetching, navigate to the
     // report details page (processing finished / moved to next step).
     if (statusPayload && statusPayload.shouldRefetch === false) {
@@ -72,16 +68,13 @@ const UploadMode: React.FC = () => {
     }
   }, [uploadedId, statusQuery.data]);
 
-  useEffect(() => {
-    console.log("Upload form state:", form);
-  }, [form]);
+  // Form state tracking removed
 
   const handleReportTypeChange = (value: string) => {
     setForm((prev) => ({ ...prev, reportType: value }));
   };
 
   const handleUploadSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    console.log("Uploading file... via form submit");
     e.preventDefault();
     uploadReport.mutate(form);
   };
@@ -164,7 +157,7 @@ const RecentReports: React.FC = () => {
   const reports = data ?? [];
 
   return (
-    <div className="recent-reports" style={{ maxWidth: 840, margin: '1rem auto' }}>
+    <div className="recent-reports">
       <h4>Recent reports</h4>
       <div className="recent-list">
         {reports.length === 0 && <p className="muted">No recent reports</p>}

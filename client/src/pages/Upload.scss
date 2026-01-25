@@ -1,26 +1,30 @@
-/* .upload-page-wrapper is the outer container from Upload component */
 .upload-page-wrapper {
   min-height: calc(100vh - 4rem);
   background: hsl(var(--background));
-  padding: 2rem 1rem;
+  padding: 0;
 
   /* .upload-page is the inner container from UploadMode */
   .upload-page {
-    max-width: 900px;
+    max-width: var(--container-width);
     margin: 0 auto;
+    padding: 2rem var(--container-padding);
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
 
     .upload-container {
       padding: 2rem;
       background: hsl(var(--card));
-      border: 1px solid hsl(var(--border) / 0.5);
+      border: 1.5px solid hsl(var(--border) / 0.5);
       border-radius: var(--radius);
       box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05);
       transition: all 0.2s ease-in-out;
+      width: 100%;
+      max-width: 56rem; // limit form width but keep it aligned
+      margin-left: 0;
 
-      /* Subtle gradient border effect or glow for premium feel support */
       position: relative;
       overflow: hidden;
-
       display: flex;
       flex-direction: column;
       gap: 1.5rem;
@@ -34,7 +38,6 @@
 
       .file-upload {
         flex: 1;
-        /* Take up remaining space */
         min-width: 300px;
       }
 
@@ -47,7 +50,6 @@
 
         label {
           display: none;
-          /* Hide label if it's redundant visually, or style it */
         }
 
         .select-wrapper {
@@ -77,7 +79,7 @@
     }
 
     .upload-steps {
-      margin-top: 1.5rem;
+      margin-top: 0.5rem;
       padding: 1.25rem;
       background: hsl(var(--muted) / 0.4);
       border-radius: calc(var(--radius) - 2px);
@@ -113,26 +115,26 @@
 
     /* Recent Reports Section */
     .recent-reports {
-      margin-top: 2.5rem;
+      margin-top: 0;
+      width: 100%;
 
       h4 {
-        margin: 0 0 1rem 0;
-        font-size: 1.1rem;
-        font-weight: 600;
+        margin: 0 0 1.5rem 0;
+        font-size: 1.25rem;
+        font-weight: 700;
         color: hsl(var(--foreground));
-        letter-spacing: -0.01em;
+        letter-spacing: -0.02em;
       }
 
       .recent-list {
-        display: flex;
-        flex-direction: column;
-        gap: 0.75rem;
-
-        /* .recent-item styles moved to ReportCard.scss */
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+        gap: 1.5rem;
+        width: 100%;
 
         .muted {
           text-align: center;
-          padding: 2rem;
+          padding: 3rem;
           color: hsl(var(--muted-foreground));
           font-style: italic;
           background: hsl(var(--muted) / 0.2);
@@ -144,7 +146,7 @@
 
     /* Review Mode Styles */
     .review-card {
-      max-width: 1000px;
+      max-width: var(--container-width);
       margin: 0 auto;
       background: hsl(var(--card));
       border: 1px solid hsl(var(--border));
@@ -210,7 +212,6 @@
         opacity: 0;
         transform: translateY(10px);
       }
-
       to {
         opacity: 1;
         transform: translateY(0);
@@ -218,7 +219,7 @@
     }
 
     /* Responsive Adjustments */
-    @media (max-width: 768px) {
+    @media (max-width: 48rem) {
       .file-row {
         flex-direction: column;
         gap: 1.5rem;
@@ -228,24 +229,9 @@
           border-top: 1px dashed hsl(var(--border));
           padding-top: 1.5rem;
         }
-      }
 
-      .recent-reports .recent-list .recent-item {
-        grid-template-columns: 1fr;
-
-        .meta {
-          flex-direction: column;
-          align-items: flex-start;
-          gap: 0.5rem;
-
-          .date::before {
-            display: none;
-          }
-        }
-
-        .actions {
-          display: flex;
-          justify-content: flex-end;
+        .file-upload {
+          min-width: 100%;
         }
       }
     }

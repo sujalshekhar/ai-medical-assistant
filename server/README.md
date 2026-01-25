@@ -1,93 +1,202 @@
-# AI Medical Assistant - Backend Server 🩺
+# MedInsight – Backend Server
 
-Welcome to the backend server for the **AI Medical Assistant**. This server handles the heavy lifting: processing lab reports, extracting data from images using OCR, and generating smart medical insights using AI.
+This repository contains the backend server for MedInsight.  
+The backend handles medical report ingestion, background insight generation, and persistence of report and insight data.
 
-## 🚀 What this Server Does
-
-This server is built with **Node.js** and **TypeScript**. Here are its main jobs:
-
-1.  **OCR Data Extraction**: When you upload a lab report or prescription image, the server uses Google Cloud Vision or Tesseract to "read" the text.
-2.  **Smart Parsing**: It takes the raw text and turns it into structured data (like test names, values, and units).
-3.  **Medical Insights**: Using **OpenAI (GPT-4o)** and **LangChain**, it analyzes your results to give you easy-to-understand explanations and trends.
-4.  **LOINC Mapping**: It automatically maps your lab tests to standard medical codes (LOINC) to ensure accuracy.
-5.  **Secure Storage**: It saves everything securely in **MongoDB** so you can track your health over time.
+The focus of this project is backend system design and workflow handling rather than UI or model training.
 
 ---
 
-## 🛠 Tech Stack
+## Problem Statement
 
-- **Runtime**: Node.js
-- **Language**: TypeScript
-- **Framework**: Express.js
-- **Database**: MongoDB (with Mongoose)
-- **AI/LLM**: OpenAI GPT-4o-mini & LangChain
-- **OCR**: Google Cloud Vision & Tesseract.js
-- **Validation**: Zod (for data safety)
+Medical lab reports are usually shared as PDFs and contain clinical terms that are difficult for non-medical users to understand. Uploading such reports directly to an LLM can provide a one-time explanation, but it does not support structured storage, retries, or tracking results over time.
+
+This backend is built to handle the full lifecycle of a lab report: ingestion, parsing, insight generation, review, and controlled regeneration. The goal is to make report analysis repeatable, trackable, and resilient instead of relying on a single prompt-response interaction.
 
 ---
 
-## 📂 Project Structure
+## High-Level System Flow
 
-Here's a quick look at how the code is organized:
-
-- `src/index.ts`: The entry point of the application.
-- `src/routes/`: Defines the API endpoints (e.g., `/users`, `/labreports`).
-- `src/controllers/`: Contains the logic for handling requests and sending responses.
-- `src/services/`: The "brain" of the app where the core business logic lives.
-- `src/llm/`: Logic specifically for interacting with AI models and parsing reports.
-- `src/models/`: Database schemas for MongoDB.
-- `src/repositories/`: Handles direct database interactions.
-- `src/utils/`: Helper functions (OCR, LOINC mapping, calculations).
+1. A user uploads a lab report (PDF or image).
+2. The server validates the request and stores report metadata.
+3. OCR is used to extract text when required.
+4. Parsed test results are stored in a structured format.
+5. Insight generation is triggered asynchronously in the background.
+6. Each insight is tracked independently with its own status.
+7. The user reviews the generated insights.
+8. Failed insights can be regenerated **only after the report is reviewed**.
+9. The final lab report status is resolved based on individual insight outcomes.
 
 ---
 
-## ⚙️ Getting Started
+## Asynchronous Processing Model
 
-### 1. Prerequisites
+Insight generation is intentionally handled outside the request-response cycle.
 
-Make sure you have **Node.js** and **npm** installed. You also need a **MongoDB** instance running.
+- Upload and parsing are handled synchronously.
+- AI-based insight generation runs in the background.
+- The API returns immediately after triggering background work.
+- Users are not blocked while insights are being processed.
 
-### 2. Environment Variables
+Each insight is processed independently, which allows partial failures without blocking the entire report. Regeneration is restricted to reviewed reports to avoid repeated or uncontrolled background execution.
 
-Create a `.env` file in the `server` directory and add your keys:
+---
+
+## Data and Insight Model (Conceptual)
+
+- **Lab Report**  
+  Represents a single uploaded medical report.
+
+- **Test Result**  
+  Structured representation of an individual lab test extracted from the report.
+
+- **Insight**  
+  Generated explanation or summary. Insights can be:
+  - Per-test insights
+  - Overall report-level insights
+
+Each insight has its own status (`PENDING`, `COMPLETED`, `FAILED`).  
+The final lab report status is derived from the combination of insight statuses.
+
+---
+
+## Editing and Validation Constraints
+
+In v1, only test values are editable by the user.
+
+Units and reference ranges are intentionally locked. Allowing edits without proper unit normalization, test categorization, and range validation can lead to incorrect interpretations and non-deterministic status logic. These fields are planned for later versions once validation rules are in place.
+
+This constraint is a correctness and safety decision.
+
+---
+
+## Rate Limiting and Abuse Protection
+
+To prevent automated or abusive usage, basic rate limiting is implemented:
+
+- Each user is limited to **3 uploads** within a short time window.
+- Redis is used as a cache layer to track upload counts.
+- This helps prevent bot abuse and excessive background processing.
+
+The current implementation is intentionally simple and will be extended in future versions.
+
+---
+
+## Error Handling and Failure Scenarios
+
+The system is designed to handle partial and expected failures:
+
+- OCR failures result in parsing errors for the report.
+- Parsing issues may lead to incomplete test extraction.
+- LLM failures affect only the specific insight being generated.
+- Failed insights do not block successful ones.
+- Regeneration is allowed only after explicit user review.
+
+Errors in background jobs are caught and logged to avoid crashing the application process.
+
+---
+
+## Key Engineering Decisions and Tradeoffs
+
+- **Async without a queue (v1)**  
+  Background tasks are triggered using fire-and-forget async calls. A dedicated job queue is planned for v2.
+
+- **MongoDB**  
+  Chosen for flexible schema handling during early iterations of parsing and insight generation.
+
+- **Partial typing**  
+  Strong typing is used for core flows, while some peripheral areas remain loosely typed to keep iteration fast.
+
+- **No automated tests in v1**  
+  Testing was deferred to prioritize building and validating the end-to-end system behavior.
+
+---
+
+## Testing Strategy
+
+There are currently **no automated tests** in v1.
+
+Testing is planned for future iterations and will focus on:
+
+- Deterministic business logic (status resolution, validation)
+- Integration testing for the upload → insight pipeline
+- Mocked LLM responses for repeatable test runs
+
+---
+
+## Project Structure
+
+```text
+src/
+├── config/        # App configuration & environment variables
+├── constants/     # Global constants and thresholds
+├── controllers/   # Request handling and response logic
+├── llm/           # LLM integration (OpenAI, LangChain)
+├── middlewares/   # Express middlewares (Auth, Rate limiting)
+├── models/        # MongoDB schemas and models
+├── repositories/  # Data access layer (Mongoose queries)
+├── routes/        # API route definitions
+├── services/      # Core business logic
+├── types/         # TypeScript interfaces and enums
+├── utils/         # Helper functions (OCR, parsing, status resolution)
+├── validations/   # Request validation schemas (Zod)
+└── index.ts       # Server entry point
+```
+
+---
+
+## Local Setup
+
+### Requirements
+
+- Node.js
+- MongoDB
+- Redis (used for rate limiting)
+
+### Environment Variables
+
+Create a `.env` file in the root of the backend project:
 
 ```env
 PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_secret_key
-OPENAI_API_KEY=your_openai_key
-GOOGLE_APPLICATION_CREDENTIALS=path_to_your_google_cloud_json (optional)
+MONGODB_URI=<mongo_connection_string>
+JWT_SECRET=<jwt_secret>
+JWT_EXPIRATION=1h
+SALT_ROUNDS=10
+OPENAI_API_KEY=<openai_key>
+REDIS_URL=<redis_connection_string>
+GOOGLE_APPLICATION_CREDENTIALS=<optional_path_to_json>
 ```
 
-### 3. Install Dependencies
+### Setup Commands
 
 ```bash
 npm install
-```
-
-### 4. Run Development Server
-
-```bash
 npm run dev
 ```
 
-The server will start on `http://localhost:5000`.
+---
+
+## Known Limitations (v1)
+
+- No background job queue (Redis/BullMQ).
+- No real-time progress updates.
+- No automated tests.
+- No clinical validation of insights.
+- No production-grade observability or metrics.
 
 ---
 
-## 📡 API Endpoints Summary
+## Planned Improvements (v2)
 
-| Feature           | Endpoint Base           | Description                     |
-| :---------------- | :---------------------- | :------------------------------ |
-| **Users**         | `/api/v1/users`         | Login, Signup, Profile          |
-| **Lab Reports**   | `/api/v1/labreports`    | Uploading and managing reports  |
-| **Insights**      | `/api/v1/insights`      | Generating AI health insights   |
-| **Prescriptions** | `/api/v1/prescriptions` | Handling doctor prescriptions   |
-| **Dashboard**     | `/api/v1/dashboard`     | Summary statistics for the user |
+- Job queue with retries and backoff.
+- Stronger unit normalization and reference range validation.
+- Improved typing consistency across services.
+- Integration and regression tests.
+- Metrics and basic tracing.
 
 ---
 
-## ✅ Important Notes
+## Disclaimer
 
-- **LOINC Data**: The server expects a `data/Loinc.csv` file to map lab results to standard codes.
-- **OCR Quality**: For best results, use clear, well-lit images of your medical documents.
+This project is for educational and experimental purposes only and does not provide medical advice.

@@ -24,7 +24,7 @@ const Dashboard = () => {
 
     return (
         <div className="dashboard-page">
-            <header className="flex justify-between items-center mb-8">
+            <header className="dashboard-header">
                 <h1>Dashboard</h1>
                 <Button asChild>
                     <Link to="/upload">Upload New Report</Link>
@@ -54,7 +54,7 @@ const Dashboard = () => {
                 <div className="flex justify-between items-center mb-6">
                     <h2>Recent Reports</h2>
                     {recentReports.length > 0 && (
-                        <Link to="/reports" className="text-primary hover:underline text-sm font-medium">
+                        <Link to="/reports" className="link-view-all">
                             View All Reports →
                         </Link>
                     )}
@@ -68,7 +68,7 @@ const Dashboard = () => {
                         </Button>
                     </div>
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="reports-grid">
                         {recentReports.map((report) => (
                             <ReportCard key={report._id} report={report} />
                         ))}

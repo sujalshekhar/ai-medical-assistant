@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import fs from "fs";
 import {
   createLabReport,
   getCountOfLabReportsInLast24Hours,
@@ -81,6 +82,14 @@ const uploadLabReportService = async (
         reportDetailsId: reportDetails._id,
       });
 
+      // Cleanup: delete the file after successful processing
+      try {
+        fs.unlinkSync(file.path);
+        console.log(`Successfully deleted processed report file: ${file.path}`);
+      } catch (delErr) {
+        console.error(`Failed to delete report file: ${file.path}`, delErr);
+      }
+
       console.log(
         `Background processing completed for labReport ${labReport._id}`
       );
@@ -134,18 +143,42 @@ const markLabReportAsReviewedService = async (
   userId: string,
   labReportId: string
 ) => {
-  await updateLabReportStatus(labReportId, LabReportStatus.REVIEWED);
-  // After marking as reviewed, trigger insights extraction
-  const labReport = await getLabReportById(labReportId);
-  if (!labReport) {
-    throw new Error("Lab report not found");
+  const updatedReport = await updateLabReportStatus(
+    labReportId,
+    LabReportStatus.REVIEWED
+  );
+  if (!updatedReport) {
+    throw new ApiError(404, "Lab report not found");
   }
-  const reportDetails = await getReportDetailsByLabReportId(labReportId);
-  if (!reportDetails) {
-    throw new Error("Report details not found");
-  }
-  await extractInsightsFromLabReport(userId, labReport, reportDetails.tests);
-  return;
+
+  // After marking as reviewed, trigger insights extraction (fire-and-forget)
+  void (async () => {
+    try {
+      const labReport = await getLabReportById(labReportId);
+      if (!labReport) {
+        console.error(
+          `Lab report not found for insight extraction: ${labReportId}`
+        );
+        return;
+      }
+      const reportDetails = await getReportDetailsByLabReportId(labReportId);
+      if (!reportDetails) {
+        console.error(
+          `Report details not found for insight extraction: ${labReportId}`
+        );
+        return;
+      }
+      await extractInsightsFromLabReport(userId, labReport, reportDetails.tests);
+      console.log(`Insights extraction triggered for labReport ${labReportId}`);
+    } catch (err) {
+      console.error(
+        `Fire-and-forget insight extraction failed for labReport ${labReportId}:`,
+        err
+      );
+    }
+  })();
+
+  return updatedReport;
 };
 
 const getLabReportStatusService = async (labReportId: string) => {

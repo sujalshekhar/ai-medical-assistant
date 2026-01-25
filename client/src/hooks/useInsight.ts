@@ -17,7 +17,7 @@ const useReGenerateFailedInsights = () => {
         mutationFn: (labReportId: string) => reGenerateFailedInsights(labReportId),
         onSuccess: (_, labReportId) => {
             queryClient.invalidateQueries({ queryKey: ['insights', labReportId] });
-            queryClient.invalidateQueries({ queryKey: ['lab-report-status', labReportId] });
+            queryClient.invalidateQueries({ queryKey: ["labReports", "status", labReportId] });
         }
     })
 }

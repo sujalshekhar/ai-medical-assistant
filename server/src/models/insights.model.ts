@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import { Insights } from "../types/model.type";
+import { InsightLevel, Insights, InsightsStatus } from "../types/model.type";
 
 const InsightMessageSchema = new Schema(
   {
@@ -11,7 +11,7 @@ const InsightMessageSchema = new Schema(
       },
     ],
   },
-  { _id: false } // since this is a subdocument schema
+  { _id: false }, // since this is a subdocument schema
 );
 
 const InsightsSchema = new Schema<Insights>(
@@ -22,7 +22,7 @@ const InsightsSchema = new Schema<Insights>(
     ],
     level: {
       type: String,
-      enum: ["perTest", "reportOverall", "crossReport", "multiReport"],
+      enum: Object.values(InsightLevel),
       required: true,
     },
     reportType: { type: String },
@@ -30,12 +30,16 @@ const InsightsSchema = new Schema<Insights>(
       type: [InsightMessageSchema],
       default: [],
     },
-    status: { type: String, enum: ["pending", "completed", "failed"], default: "pending" },
+    status: {
+      type: String,
+      enum: Object.values(InsightsStatus),
+      default: InsightsStatus.PENDING,
+    },
   },
-  { timestamps: true } // auto-manages createdAt & updatedAt
+  { timestamps: true }, // auto-manages createdAt & updatedAt
 );
 
 export const InsightsModel = mongoose.model<Insights>(
   "Insights",
-  InsightsSchema
+  InsightsSchema,
 );

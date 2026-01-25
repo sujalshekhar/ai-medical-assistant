@@ -4,6 +4,7 @@ import { Button } from "./ui/button";
 import { Alert, Snackbar } from "@mui/material";
 import "./Insights.scss";
 import Loader from './Loader';
+import * as Sentry from "@sentry/react";
 
 type CorrespondingNumber = {
   testName: string;
@@ -44,7 +45,7 @@ const Insights = ({ labReportId, status }: { labReportId: string; status?: strin
       await reGenerateMutation.mutateAsync(labReportId);
       setToastState({ open: true, message: "Re-generation started in background", severity: 'success' });
     } catch (error) {
-      console.error("Failed to re-generate insights:", error);
+      Sentry.captureException(error);
       setToastState({ open: true, message: "Failed to start re-generation", severity: 'error' });
     }
   };
@@ -60,29 +61,26 @@ const Insights = ({ labReportId, status }: { labReportId: string; status?: strin
 
   return (
     <section className="insights">
-      <header className="insights__header">
-        <div>
-          <h2 className="insights__title">AI-Powered Health Analysis</h2>
-          <p className="insights__subtitle">
-            Below is a breakdown of your lab results. Our AI has analyzed each test to provide context,
-            flagging potential concerns and offering simple explanations.
-          </p>
-        </div>
-        <div className="insights__meta">
-          <div>Report ID: <code>{labReportId}</code></div>
-          {status === 'insights_partially_ready' && (
+      <header className="dashboard-header">
+        <h1>AI-Powered Health Analysis</h1>
+        {status === 'insights_partially_ready' && (
+          <div className="insights__meta">
             <Button
               variant="outline"
               size="sm"
               onClick={handleRetry}
               disabled={reGenerateMutation.isPending}
-              style={{ marginTop: '0.5rem' }}
             >
               {reGenerateMutation.isPending ? "Retrying..." : "Retry Missing Insights"}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </header>
+
+      <p className="page-intro">
+        Below is a breakdown of your lab results. Our AI has analyzed each test to provide context,
+        flagging potential concerns and offering simple explanations.
+      </p>
 
       <SummarySection insights={insights} />
       <PerTestSection insights={insights} />
@@ -153,12 +151,12 @@ const PerTestSection = ({ insights }: { insights: InsightEntry[] }) => {
     switch ((s || "").toLowerCase()) {
       case "normal":
       case "negative":
-        return "var(--success)"; // Green
+        return "hsl(var(--success))"; // Green
       case "high":
       case "positive":
-        return "#e11d48"; // red-600
+        return "#e11d48"; // red-600 (still hex, but this one is dark enough for white text)
       case "low":
-        return "#f59e0b"; // amber-500
+        return "hsl(var(--warning))"; // amber-500
       case "critical":
         return "#7f1d1d"; // red-800
       case "abnormal":

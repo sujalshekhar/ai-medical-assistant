@@ -2,7 +2,6 @@ import axiosClient from "./axiosClient"
 
 const getInsightsByLabReportId = async (labReportId: string) => {
     const response = await axiosClient.get(`/insights/${labReportId}`);
-    console.log("Fetched insights:", response);
     return response.data;
 }
 

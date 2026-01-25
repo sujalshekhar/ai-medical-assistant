@@ -24,7 +24,6 @@ const updateReportDetails = async (reportDetailId: string, updateData: Partial<R
 
 const getLabReportDetails = async (labReportDetailsId: string): Promise<LabReport> => {
     const response = await axiosClient.get(`/labreports/${labReportDetailsId}`);
-    console.log("Fetched lab report details:", response);
     return response.data;
 }
 

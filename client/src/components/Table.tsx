@@ -7,7 +7,6 @@ const Table: React.FC<TableProps> = ({ cols, tableRows, setTableRows }) => {
 
   // Called when a cell edit is committed (user presses Enter or leaves cell)
   const handleProcessRowUpdate = (newRow: any) => {
-    console.log("Row updated:", newRow);
     setTableRows((prevRows) => prevRows.map((row) => (row.id === newRow.id ? newRow : row)));
     return newRow;
   };

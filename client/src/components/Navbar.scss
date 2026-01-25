@@ -3,15 +3,15 @@
   top: 0;
   z-index: 50;
   background: hsl(var(--navbar) / 0.8);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid hsl(var(--border) / 0.5);
+  backdrop-filter: blur(0.75rem);
+  -webkit-backdrop-filter: blur(0.75rem);
+  border-bottom: 0.0625rem solid hsl(var(--border) / 0.5);
   transition: all 0.2s ease;
 
   .navbar-container {
-    max-width: 1280px;
+    max-width: var(--container-width);
     margin: 0 auto;
-    padding: 0.75rem 1.5rem;
+    padding: 0.75rem var(--container-padding);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -23,6 +23,7 @@
       font-weight: 700;
       background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--foreground)) 100%);
       -webkit-background-clip: text;
+      background-clip: text;
       -webkit-text-fill-color: transparent;
       text-decoration: none;
       letter-spacing: -0.02em;
@@ -45,7 +46,7 @@
       li a {
         display: inline-block;
         padding: 0.5rem 0.85rem;
-        border-radius: 6px;
+        border-radius: 0.375rem;
         color: hsl(var(--muted-foreground));
         text-decoration: none;
         font-weight: 500;
@@ -67,7 +68,6 @@
 
     .mobile-actions {
       display: none;
-      /* Hide toggle inside menu on desktop */
     }
   }
 
@@ -78,17 +78,16 @@
 
     .menu-toggle {
       display: none;
-      /* Hidden on desktop */
     }
   }
 
   .theme-toggle {
     background: transparent;
-    border: 1px solid hsl(var(--border));
+    border: 0.0625rem solid hsl(var(--border));
     color: hsl(var(--foreground));
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -103,69 +102,83 @@
   }
 
   /* Mobile Responsive Styles */
-  @media (max-width: 768px) {
+  @media (max-width: 48rem) { // 768px
     .navbar-container {
       padding: 0.75rem 1rem;
     }
 
     .desktop-actions {
-      .theme-toggle {
+      .theme-toggle,
+      .user-profile {
         display: none;
-        /* Show inside menu on mobile instead */
       }
 
       .menu-toggle {
         display: flex;
         flex-direction: column;
         justify-content: space-between;
-        width: 36px;
-        height: 36px;
-        padding: 9px 7px;
+        width: 2.25rem;
+        height: 2.25rem;
+        padding: 0.5625rem 0.4375rem;
         background: transparent;
-        border: 1px solid hsl(var(--border));
-        border-radius: 8px;
+        border: 0.0625rem solid hsl(var(--border));
+        border-radius: 0.5rem;
         cursor: pointer;
         z-index: 60;
+        position: relative;
 
         span.bar {
           width: 100%;
-          height: 2px;
+          height: 0.125rem;
           background: hsl(var(--foreground));
-          border-radius: 2px;
+          border-radius: 0.125rem;
           transition: all 0.3s ease;
+          position: relative;
         }
 
         &[aria-expanded="true"] {
-          /* Optional: Animate hamburger to X */
+          .bar:nth-child(1) {
+            top: 0.4375rem;
+            rotate: 45deg;
+          }
+          .bar:nth-child(2) {
+            opacity: 0;
+            left: -0.625rem;
+          }
+          .bar:nth-child(3) {
+            bottom: 0.4375rem;
+            rotate: -45deg;
+          }
         }
       }
     }
 
     .nav-menu {
       position: fixed;
-      top: 60px;
-      /* Navbar height approx */
+      top: 3.75rem; // ~60px
       left: 0;
       right: 0;
       background: hsl(var(--background) / 0.95);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid hsl(var(--border));
+      backdrop-filter: blur(1rem);
+      -webkit-backdrop-filter: blur(1rem);
+      border-bottom: 0.0625rem solid hsl(var(--border));
       flex-direction: column;
       align-items: flex-start;
       padding: 1.5rem;
       gap: 1.5rem;
 
-      /* Animation state */
+      /* Animation state - Remove translate */
       opacity: 0;
       visibility: hidden;
-      transform: translateY(-10px);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 0.625rem 0.9375rem -0.1875rem rgba(0, 0, 0, 0.1);
 
       &.is-open {
         opacity: 1;
         visibility: visible;
-        transform: translateY(0);
+        max-height: 100vh;
       }
 
       .nav-links {
@@ -184,10 +197,9 @@
       .mobile-actions {
         display: flex;
         flex-direction: column;
-        /* Stack items on mobile */
         width: 100%;
         padding-top: 1rem;
-        border-top: 1px solid hsl(var(--border));
+        border-top: 0.0625rem solid hsl(var(--border));
         gap: 1rem;
 
         .theme-toggle {
@@ -204,10 +216,16 @@
 
         .user-profile {
           width: 100%;
-          justify-content: space-between;
-          padding: 0.5rem;
+          justify-content: flex-start;
+          padding: 0.75rem;
           background: hsl(var(--muted) / 0.5);
-          border-radius: 8px;
+          border-radius: 0.5rem;
+          border-left: none;
+
+          .user-name {
+            max-width: none;
+            flex: 1;
+          }
         }
       }
     }
@@ -223,8 +241,7 @@
     align-items: center;
     gap: 0.75rem;
     padding-left: 0.75rem;
-    border-left: 1px solid hsl(var(--border));
-    /* visual separator on desktop */
+    border-left: 0.0625rem solid hsl(var(--border));
 
     .user-info {
       display: flex;
@@ -233,8 +250,8 @@
     }
 
     .avatar {
-      width: 32px;
-      height: 32px;
+      width: 2rem;
+      height: 2rem;
       border-radius: 50%;
       background: hsl(var(--primary));
       color: hsl(var(--primary-foreground));
@@ -249,7 +266,7 @@
       font-size: 0.9rem;
       font-weight: 500;
       color: hsl(var(--foreground));
-      max-width: 120px;
+      max-width: 7.5rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -261,7 +278,7 @@
       color: hsl(var(--muted-foreground));
       cursor: pointer;
       padding: 0.25rem;
-      border-radius: 4px;
+      border-radius: 0.25rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -274,11 +291,10 @@
 
       .icon {
         font-size: 1.1rem;
-        line-height: 1;
       }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 48rem) {
       border-left: none;
       padding-left: 0;
     }
