@@ -11,5 +11,5 @@ export interface LoincRecord {
 export interface NormalizedTest {
   inputName: string;
   loincCode: string | null;
-  standardName: string | null;
+  testKey: string | null;
 }

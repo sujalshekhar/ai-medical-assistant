@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { errorResponse, successResponse } from '../utils/apiResponse';
 import { ApiError } from '../utils/apiError';
 import { createUserService, getUserByIdService, loginUserService } from '../services/user.service';
+import { MongoServerError } from 'mongodb';
 
 const createUserController = async (req: Request, res: Response) => {
     try {
@@ -14,6 +15,9 @@ const createUserController = async (req: Request, res: Response) => {
         console.error('Error creating user: ', error);
         if(error instanceof ApiError) {
             return res.status(error.statusCode).json(errorResponse(error, error.message, error.statusCode));
+        }
+        if(error instanceof MongoServerError && error.code === 11000) {
+            return res.status(400).json(errorResponse(new ApiError(400, 'User already exists'), 'User already exists', 400));
         }
         return res.status(500).json(errorResponse(new ApiError(500, 'Internal Server Error'), 'An unexpected error occurred', 500));
     }

@@ -15,4 +15,9 @@ export const config = {
   saltRounds: parseInt(required('SALT_ROUNDS', '10')),
   jwtSecret: required('JWT_SECRET', 'your_jwt_secret'),
   jwtExpiration: required('JWT_EXPIRATION', '1h'),
+  openaiApiKey: required('OPENAI_API_KEY'),
+  clientUrl: required('CLIENT_URL', 'http://localhost:5173'),
+  redisHost: required('REDIS_HOST', '127.0.0.1'),
+  redisPort: parseInt(required('REDIS_PORT', '6379')),
+  redisPassword: process.env.REDIS_PASSWORD || '',
 };

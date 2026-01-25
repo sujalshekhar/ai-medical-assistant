@@ -1,16 +1,21 @@
 import { z } from "zod";
 import { ChatOpenAI } from "@langchain/openai";
 import { StructuredOutputParser } from "langchain/output_parsers";
-import { PromptTemplate } from "@langchain/core/prompts";
-import { InsightsModel } from "../models/insights.model";
+import { ChatPromptTemplate, PromptTemplate } from "@langchain/core/prompts";
 import { Types } from "mongoose";
 import { InteropZodType } from "@langchain/core/utils/types";
+import { InsightsModel } from "../models/insights.model";
+import { InsightLevel, Insights, InsightsStatus } from "../types/model.type";
+import { updateInsightsById } from "../repositories/insights.repository";
+import { config } from "../config/config";
 
 /**
  * Zod schema for validating AI response
+ * 
  */
 const InsightMessageSchema = z.object({
-  message: z.string()
+  message: z.string(),
+  correspondingNumbers: z.array(z.object({ testName: z.string(), testKey: z.string(), value: z.union([z.string(), z.number()]) }))
 });
 
 const InsightsArraySchema = z.array(InsightMessageSchema);
@@ -21,8 +26,25 @@ const parser = StructuredOutputParser.fromZodSchema(InsightsArraySchema as unkno
 const llm = new ChatOpenAI({
   modelName: "gpt-4o-mini",
   temperature: 0,
-  apiKey: process.env.OPENAI_API_KEY
+  apiKey: config.openaiApiKey,
 });
+
+function stripMarkdownCodeBlock(text: string): string {
+  return text
+    .replace(/```json/g, '')
+    .replace(/```/g, '')
+    .trim();
+}
+
+function normalizeInsights(insights: any[]) {
+  return insights.map((item) => ({
+    ...item,
+    correspondingNumbers: item.correspondingNumbers.map((num: any) => ({
+      ...num,
+      value: String(num.value), // normalize here
+    })),
+  }));
+}
 
 /**
  * Helper function to run AI with schema validation
@@ -40,11 +62,32 @@ async function runInsightsPrompt(prompt: string, data: any) {
   const response = await llm.invoke(input);
 
   try {
-    return await parser.parse(response.content as string);
+    const parsedValue = await parser.parse(stripMarkdownCodeBlock(response.content as string));
+    return normalizeInsights(parsedValue);
   } catch (err) {
     console.error("Parsing error:", err);
-    return [{ message: "Unable to generate insights." }];
+    throw new Error("Failed to generate insights." + err);
   }
+}
+
+/**
+ * Generic helper to create or update insights
+ */
+async function upsertInsight(params: {
+  userId: Types.ObjectId;
+  reportIds: Types.ObjectId[];
+  level: InsightLevel;
+  insights: any[];
+  status: InsightsStatus;
+  reportType?: string;
+  insightId?: Types.ObjectId;
+}) {
+  const { insightId, ...data } = params;
+
+  if (insightId) {
+    return updateInsightsById(insightId, data as Partial<Insights>);
+  }
+  return InsightsModel.create(data);
 }
 
 /**
@@ -53,19 +96,42 @@ async function runInsightsPrompt(prompt: string, data: any) {
 export async function generatePerTestInsights(
   userId: Types.ObjectId,
   reportId: Types.ObjectId,
-  tests: any[]
+  tests: any[],
+  insightId?: Types.ObjectId
 ) {
-  const prompt = `Generate insights for each lab test individually. 
-  Do not diagnose. Be factual and patient-friendly.`;
+  const prompt = `Generate insights for each lab test individually.
 
-  const insights = await runInsightsPrompt(prompt, tests);
+    IMPORTANT RULES:
+    - Each test has a field called "testKey".
+    - You MUST copy the SAME testKey into the output.
+    - Do NOT invent or modify testKey values.
+    - Use testKey only from the input data.
+    - testKey must be present along with testName and value in correspondingNumbers.
 
-  return InsightsModel.create({
-    userId,
-    reportIds: [reportId],
-    level: "perTest",
-    insights
-  });
+    Do not diagnose.
+    Be factual and patient-friendly.`;
+
+  try {
+    const insights = await runInsightsPrompt(prompt, tests);
+    return upsertInsight({
+      userId,
+      reportIds: [reportId],
+      level: InsightLevel.PER_TEST,
+      insights,
+      status: InsightsStatus.COMPLETED,
+      insightId
+    });
+  } catch (error) {
+    console.error("Error generating per-test insights:", error);
+    return upsertInsight({
+      userId,
+      reportIds: [reportId],
+      level: InsightLevel.PER_TEST,
+      insights: [],
+      status: InsightsStatus.FAILED,
+      insightId
+    });
+  }
 }
 
 /**
@@ -75,19 +141,33 @@ export async function generateReportOverallInsights(
   userId: Types.ObjectId,
   reportId: Types.ObjectId,
   reportType: string,
-  tests: any[]
+  tests: any[],
+  insightId?: Types.ObjectId
 ) {
   const prompt = `This is a ${reportType} report. Generate 2-3 overall insights 
   summarizing the whole report. Do not repeat 'normal' results.`;
 
-  const insights = await runInsightsPrompt(prompt, tests);
-
-  return InsightsModel.create({
-    userId,
-    reportIds: [reportId],
-    level: "reportOverall",
-    insights
-  });
+  try {
+    const insights = await runInsightsPrompt(prompt, tests);
+    return upsertInsight({
+      userId,
+      reportIds: [reportId],
+      level: InsightLevel.REPORT_OVERALL,
+      insights,
+      status: InsightsStatus.COMPLETED,
+      insightId
+    });
+  } catch (error) {
+    console.error("Error generating report overall insights:", error);
+    return upsertInsight({
+      userId,
+      reportIds: [reportId],
+      level: InsightLevel.REPORT_OVERALL,
+      insights: [],
+      status: InsightsStatus.FAILED,
+      insightId
+    });
+  }
 }
 
 /**
@@ -96,19 +176,33 @@ export async function generateReportOverallInsights(
 export async function generateCrossReportInsights(
   userId: Types.ObjectId,
   reportIds: Types.ObjectId[],
-  reports: any[]
+  reports: any[],
+  reportType: string
 ) {
   const prompt = `Compare these reports over time. Highlight significant trends 
   (improving, worsening, stable). Provide 2-3 insights.`;
 
-  const insights = await runInsightsPrompt(prompt, reports);
-
-  return InsightsModel.create({
-    userId,
-    reportIds,
-    level: "crossReport",
-    insights
-  });
+  try {
+    const insights = await runInsightsPrompt(prompt, reports);
+    return upsertInsight({
+      userId,
+      reportIds,
+      level: InsightLevel.CROSS_REPORT,
+      reportType,
+      insights,
+      status: InsightsStatus.COMPLETED
+    });
+  } catch (error) {
+    console.error("Error generating cross-report insights:", error);
+    return upsertInsight({
+      userId,
+      reportIds,
+      level: InsightLevel.CROSS_REPORT,
+      reportType,
+      insights: [],
+      status: InsightsStatus.FAILED
+    });
+  }
 }
 
 /**
@@ -122,12 +216,23 @@ export async function generateMultiReportInsights(
   const prompt = `These are reports of different types (CBC, Vitamin, Urine, etc.). 
   Look for combined patterns across all reports. Be cautious and factual.`;
 
-  const insights = await runInsightsPrompt(prompt, reports);
-
-  return InsightsModel.create({
-    userId,
-    reportIds,
-    level: "multiReport",
-    insights
-  });
+  try {
+    const insights = await runInsightsPrompt(prompt, reports);
+    return upsertInsight({
+      userId,
+      reportIds,
+      level: InsightLevel.MULTI_REPORT,
+      insights,
+      status: InsightsStatus.COMPLETED
+    });
+  } catch (error) {
+    console.error("Error generating multi-report insights:", error);
+    return upsertInsight({
+      userId,
+      reportIds,
+      level: InsightLevel.MULTI_REPORT,
+      insights: [],
+      status: InsightsStatus.FAILED
+    });
+  }
 }

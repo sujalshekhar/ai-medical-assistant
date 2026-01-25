@@ -5,7 +5,6 @@ import mongoose from 'mongoose';
 export const connectToDatabase = async () => {
     try {
         const dbUri = config.mongodbUri;
-        console.log(`Connecting to database at ${dbUri}`);
         await mongoose.connect(dbUri, {dbName: 'ai-medical-assistant'});
         console.log('Database connection successful');
     } catch (error) {

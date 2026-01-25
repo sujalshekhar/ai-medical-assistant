@@ -19,6 +19,9 @@ const UserSchema: Schema = new Schema<User>({
 		type: String,
 		required: true,
 	},
+	limits: {
+		reportsPer24hr: { type: Number, default: 5 }
+	}
 });
 
 export default mongoose.model<User>("User", UserSchema);
