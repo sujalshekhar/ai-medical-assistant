@@ -11,12 +11,12 @@ const createUserController = async (req: Request, res: Response) => {
         // Assuming you have a service to handle user creation
         const user = await createUserService(userData);
         return res.status(201).json(successResponse(null, 'User created successfully', 201));
-    } catch (error) {
+    } catch (error: any) {
         console.error('Error creating user: ', error);
         if(error instanceof ApiError) {
             return res.status(error.statusCode).json(errorResponse(error, error.message, error.statusCode));
         }
-        if(error instanceof MongoServerError && error.code === 11000) {
+        if(error instanceof MongoServerError && (error as any).code === 11000) {
             return res.status(400).json(errorResponse(new ApiError(400, 'User already exists'), 'User already exists', 400));
         }
         return res.status(500).json(errorResponse(new ApiError(500, 'Internal Server Error'), 'An unexpected error occurred', 500));

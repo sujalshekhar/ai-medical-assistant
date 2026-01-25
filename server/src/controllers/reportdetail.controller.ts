@@ -7,7 +7,7 @@ import { ApiError } from "../utils/apiError";
 const updateReportDetailController = async (req: Request, res: Response) => {
     try {
         const userId = req.user.id;
-        const reportDetailId = req.params.id;
+        const reportDetailId = req.params.id as string;
         const updateData: ReportDetails = req.body;
         console.log('Updating report detail with ID: ', reportDetailId, ' with data: ', updateData);
         const updatedReportDetail = await updateReportDetailsService(userId, reportDetailId, updateData);
