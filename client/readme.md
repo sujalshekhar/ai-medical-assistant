@@ -1,73 +1,116 @@
-# React + TypeScript + Vite
+# Medical Report Insights – Client
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend for a medical report insights platform where users can upload lab reports and view AI-generated trends and insights.
 
-Currently, two official plugins are available:
+This is an **MVP / portfolio project** focused on system design, API integration, and real-world frontend patterns — not a production healthcare product.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+---
 
-## React Compiler
+## ✨ Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **User Authentication**: Secure login and signup flows.
+- **Report Management**: Upload lab reports (PDF/Image) and view processed results.
+- **AI-Powered Insights**: Detailed analysis and trends generated from your medical data.
+- **Glassmorphic UI**: Premium, modern dashboard design with full dark mode support.
+- **Responsive Design**: Optimized for mobile, tablet, and desktop viewing.
 
-## Expanding the ESLint configuration
+---
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 🛠 Tech Stack
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+- **React** (with TypeScript)
+- **Vite** for blazing fast development and builds.
+- **React Query (TanStack Query)** for robust server-state management.
+- **Axios** for API communication.
+- **React Router** for clean, declarative routing.
+- **SCSS** with CSS variables for a flexible design system.
+- **Sentry** for real-time error tracking and monitoring.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+---
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 📂 Project Structure
+
+```text
+client/
+├── src/
+│   ├── api/            # Axios client and API definitions
+│   ├── components/     # Reusable UI components (Navbar, Footer, etc.)
+│   ├── hooks/          # Custom React hooks
+│   ├── layouts/        # Page layout wrappers
+│   ├── pages/          # Full page components
+│   ├── utils/          # Helper functions and formatting utilities
+│   └── main.tsx        # App entry point
+├── public/             # Static assets
+└── package.json
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## ⚙️ Environment Variables
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Create a `.env` file in the `client` directory:
+
+```env
+VITE_API_URL=http://localhost:5000/api/v1
+VITE_SENTRY_DSN=your_sentry_dsn
 ```
+
+---
+
+## 🚀 Getting Started (Local)
+
+1. **Install dependencies**:
+
+   ```bash
+   npm install
+   ```
+
+2. **Start the development server**:
+   ```bash
+   npm run dev
+   ```
+
+The app will be available at `http://localhost:5173`.
+
+---
+
+## 🔗 API Dependency
+
+This client requires the **MedInsight Backend** to be running.
+By default, it expects the API at `http://localhost:5000/api/v1` unless configured otherwise in `.env`.
+
+---
+
+## 🧠 Design Decisions
+
+- **React Query**: Chosen over Redux to simplify API caching, synchronization, and automated refetching.
+- **Glassmorphism**: Implemented for a modern, high-end aesthetic that differentiates the UI from standard medical apps.
+- **Strict TypeScript**: Used across the codebase to ensure data integrity between the API and the UI components.
+- **Global Design System**: Utilized CSS variables for consistent spacing, colors, and themes (Light/Dark).
+
+---
+
+## ⚠️ Known Limitations (MVP)
+
+- **UI Polish**: While aesthetically pleasing, some micro-interactions are still being refined.
+- **Accessibility**: Initial focus was on visual and functional parity; a full ARIA audit is planned for the next phase.
+- **Offline Support**: Currently requires a persistent connection to view and sync report data.
+
+---
+
+## 🧪 Not a Medical Product
+
+This project is built for **educational and portfolio purposes**.
+
+- ❌ Not a certified medical system.
+- ❌ Not intended for real medical diagnosis or treatment.
+- ✅ Demonstrates full-stack engineering and modern frontend patterns.
+
+---
+
+## 👤 Developer
+
+**Built by Sujal Shekhar**
+
+- [LinkedIn](https://www.linkedin.com/in/sujalshekhar/)
+- [GitHub](https://github.com/sujalshekhar)
