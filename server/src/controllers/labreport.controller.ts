@@ -55,7 +55,7 @@ const uploadLabReportController = async (req: Request, res: Response) => {
 const updateLabReportStatusToReviewed = async (req: Request, res: Response) => {
   try {
     const userId = req.user.id;
-    const labReportId = req.params.id;
+    const labReportId = req.params.id as string;
     const labReport = await markLabReportAsReviewedService(userId, labReportId);
     return res
       .status(200)
@@ -78,7 +78,7 @@ const updateLabReportStatusToReviewed = async (req: Request, res: Response) => {
 
 const getLabReportDetailsController = async (req: Request, res: Response) => {
   try {
-    const labReportId = req.params.id;
+    const labReportId = req.params.id as string;
     console.log("Fetching lab report details for ID:", labReportId);
     const labReport = await getLabReportDetailsService(labReportId);
     console.log("Lab report details fetched successfully:", labReport);
@@ -132,7 +132,7 @@ const getAllLabReportsController = async (req: Request, res: Response) => {
 
 const getLabReportStatusController = async (req: Request, res: Response) => {
   try {
-    const labReportId = req.params.id;
+    const labReportId = req.params.id as string;
     const status = await getLabReportStatusService(labReportId);
     return res
       .status(200)
